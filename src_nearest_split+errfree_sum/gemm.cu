@@ -541,8 +541,14 @@ int gemm_int8<double>(mtk::ozimmu::handle_t handle,
         num_split,
         bits_per_int8);
 
-    int nextpow2_k = __builtin_ctz(uint32_t(k));
-    nextpow2_k     = ((1 << nextpow2_k) == int(k)) ? nextpow2_k : (nextpow2_k + 1);
+    // Calculate ceil(log2(k)), as in mtk::ozimmu::get_bits_per_int8
+    int nextpow2_k = 0;
+    while ((1u << (nextpow2_k + 1)) <= uint32_t(k)) {
+        nextpow2_k++;
+    }
+    if ((1u << nextpow2_k) != uint32_t(k)) {
+        nextpow2_k++;
+    }
     int lim_accum  = 31 - bits_per_int8 - bits_per_int8 - nextpow2_k;
     int beta_i     = 0;
     int p          = -1;
